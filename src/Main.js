@@ -1,26 +1,30 @@
-import { gl, resizeCanvas, createProgram, createShader, VertexAttributeBuffer, ElementArrayBuffer } from "./GL.mjs"
+import { gl, resizeCanvas, createProgram, createShader, VertexAttributeBuffer, ElementArrayBuffer, lookAt } from "./GL.mjs"
+import { createPerspectiveMatrix, createTranslationMatrix, createCubeVertices, createCubeElementArray } from "./GL.mjs"
+import { inverseMat4, multiplyMat3, multiplyMat4 } from "./Matrix.mjs"
 
 const vertexSrc = /*glsl*/`
     precision mediump float;
 
-    attribute vec2 vertexPosition;
-    uniform vec2 screenSize;
-    varying vec2 uv;
+    attribute vec3 vertexPosition;
+    attribute vec3 vertexColor;
+
+    uniform mat4 viewProjectionMatrix;
+
+    varying vec3 color;
 
     void main() {
-        uv = vertexPosition / screenSize;
-        vec2 position = 2.0 * uv - vec2(1.0);
-        gl_Position = vec4(position, 0.0, 1.0);
+        color = vertexColor;
+        gl_Position = viewProjectionMatrix * vec4(vertexPosition, 1.0);
     }
 `;
 
 const fragmentSrc = /*glsl*/`
     precision mediump float;
 
-    varying vec2 uv;
+    varying vec3 color;
 
     void main() {
-        gl_FragColor = vec4(uv, 0.0, 1.0);
+        gl_FragColor = vec4(color, 1.0);
     }
 `;
 
@@ -30,37 +34,90 @@ const program = createProgram(gl, vertexShader, fragmentShader);
 
 const vertexPosition = VertexAttributeBuffer.create(
     gl.getAttribLocation(program, "vertexPosition"), 
-    [
-        0, 0,
-        window.innerWidth / 2, window.innerHeight,
-        window.innerWidth, 0
-    ]
-);
-gl.enableVertexAttribArray(vertexPosition.position);
-
-const eab = ElementArrayBuffer.create(
-    [
-        0, 1, 2
-    ]
+    createCubeVertices(10)
 );
 
+const vertexColor = VertexAttributeBuffer.create(
+    gl.getAttribLocation(program, "vertexColor"),
+    [
+        1, 0.64, 0.64,
+        1, 0.64, 0.64,
+        1, 0.64, 0.64,
+        1, 0.64, 0.64,
+
+        1, 0.89, 0.64,
+        1, 0.89, 0.64,
+        1, 0.89, 0.64,
+        1, 0.89, 0.64,
+
+        0.67, 1, 0.64,
+        0.67, 1, 0.64,
+        0.67, 1, 0.64,
+        0.67, 1, 0.64,
+
+        0.64, 0.91, 1,
+        0.64, 0.91, 1,
+        0.64, 0.91, 1,
+        0.64, 0.91, 1,
+
+        0.77, 0.56, 1,
+        0.77, 0.56, 1,
+        0.77, 0.56, 1,
+        0.77, 0.56, 1,
+
+        1, 0.64, 0.89,
+        1, 0.64, 0.89,
+        1, 0.64, 0.89,
+        1, 0.64, 0.89,
+    ]
+);
+
+const elementArrayBuffer = ElementArrayBuffer.create(createCubeElementArray());
+
+gl.enable(gl.DEPTH_TEST);
 gl.useProgram(program);
 
-function renderLoop() {
-    resizeCanvas(window.innerWidth, window.innerHeight);
+/**
+ * 
+ * @param {number} aspectRatio 
+ * @returns {number[]} View projection matrix
+ */
+function calculateViewProjectionMatrix(targetPosition, cameraPosition, aspectRatio) { 
+    const viewMat = inverseMat4(lookAt(targetPosition, cameraPosition));
+    const perspectiveMat = createPerspectiveMatrix(1, 1000, 60, aspectRatio);
 
+    return multiplyMat4(perspectiveMat, viewMat);
+}
+
+const targetPosition = [0, 0, 0];
+const cameraPosition = [0, 0, 15];
+const cubePosition = [0, 0, 0];
+
+resizeCanvas(window.innerWidth, window.innerHeight);
+let viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, window.innerWidth / window.innerHeight);
+
+function renderLoop() {
     gl.clearColor(0, 0, 0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexColor.buffer);
+    gl.vertexAttribPointer(vertexColor.position, 3, gl.FLOAT, false, 0, 0);
+
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexPosition.buffer);
-    gl.vertexAttribPointer(vertexPosition.location, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2fv(gl.getUniformLocation(program, "screenSize"), [window.innerWidth, window.innerHeight]);
+    gl.vertexAttribPointer(vertexPosition.position, 3, gl.FLOAT, false, 0, 0);
 
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eab.buffer);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, "viewProjectionMatrix"), false, viewProjectionMat);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elementArrayBuffer.buffer);
 
-    gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
 
     requestAnimationFrame(renderLoop);
 }
+
+window.addEventListener("resize", () => {
+    const aspectRatio = window.innerWidth / window.innerHeight;
+    resizeCanvas(window.innerWidth, window.innerHeight);
+    viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, aspectRatio);
+});
 
 renderLoop();
