@@ -105,6 +105,8 @@ function createRotationMatrix(roll, pitch, yaw) {
 function lookAt(targetPosition, cameraPosition) {
     const upDirection = [0, 1, 0];
 
+    // We are working in a right-handed coordinate system
+    // which looks down the negative Z axis
     const z = normalizeVec3(subtractVec3(cameraPosition, targetPosition));
     const x = normalizeVec3(crossProduct(upDirection, z));
     const y = normalizeVec3(crossProduct(z, x));
@@ -124,11 +126,7 @@ function lookAt(targetPosition, cameraPosition) {
  */
 function createCubeVertices(size) {
     const halfSize = size / 2;
-    // Due to the way the camera is often setup in OpenGL
-    // Increasing Z will make the object move further away,
-    // despite positive Z direction points toward the viewer
-    // So in this vertices array the more Z -> The further away it is
-    // (not sure if that's actually correct but the result is, so teehee)
+
     return [
         // Front face
         -halfSize, -halfSize, -halfSize,    // 0
