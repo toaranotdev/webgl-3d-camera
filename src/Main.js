@@ -93,12 +93,10 @@ const targetPosition = [0, 0, 0];
 const cameraPosition = [0, 0, 15];
 const cubePosition = [0, 0, 0];
 
-const canvasWidth = 800;
 const canvasHeight = 600;
-const aspectRatio = canvasWidth / canvasHeight;
-resizeCanvas(canvasWidth, canvasHeight);
+resizeCanvas(window.innerWidth, canvasHeight);
 
-let viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, aspectRatio);
+let viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, window.innerWidth / canvasHeight);
 
 function renderLoop() {
     gl.clearColor(0, 0, 0, 1.0);
@@ -118,4 +116,14 @@ function renderLoop() {
     requestAnimationFrame(renderLoop);
 }
 
+function onResize() {
+    const height = window.innerHeight < canvasHeight ? window.innerHeight : canvasHeight;
+
+    viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, window.innerWidth / height);
+    resizeCanvas(window.innerWidth, height);
+}
+
+window.addEventListener("resize", onResize);
+
+onResize();
 renderLoop();
