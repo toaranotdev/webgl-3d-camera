@@ -34,7 +34,7 @@ const program = createProgram(gl, vertexShader, fragmentShader);
 
 const vertexPosition = VertexAttributeBuffer.create(
     gl.getAttribLocation(program, "vertexPosition"), 
-    createCubeVertices(10)
+    createCubeVertices(5)
 );
 
 const vertexColor = VertexAttributeBuffer.create(
@@ -93,8 +93,12 @@ const targetPosition = [0, 0, 0];
 const cameraPosition = [0, 0, 15];
 const cubePosition = [0, 0, 0];
 
-resizeCanvas(window.innerWidth, window.innerHeight);
-let viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, window.innerWidth / window.innerHeight);
+const canvasWidth = 800;
+const canvasHeight = 600;
+const aspectRatio = canvasWidth / canvasHeight;
+resizeCanvas(canvasWidth, canvasHeight);
+
+let viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, aspectRatio);
 
 function renderLoop() {
     gl.clearColor(0, 0, 0, 1.0);
@@ -113,11 +117,5 @@ function renderLoop() {
 
     requestAnimationFrame(renderLoop);
 }
-
-window.addEventListener("resize", () => {
-    const aspectRatio = window.innerWidth / window.innerHeight;
-    resizeCanvas(window.innerWidth, window.innerHeight);
-    viewProjectionMat = calculateViewProjectionMatrix(targetPosition, cameraPosition, aspectRatio);
-});
 
 renderLoop();
