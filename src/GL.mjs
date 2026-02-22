@@ -225,7 +225,8 @@ class ElementArrayBuffer {
         return eab;
     }
 }
-
-export { canvas, gl, resizeCanvas, createProgram, createShader, VertexAttributeBuffer, ElementArrayBuffer }
+export { canvas, gl }
+export { VertexAttributeBuffer, ElementArrayBuffer}
+export { resizeCanvas, createProgram, createShader }
 export { createPerspectiveMatrix, createRotationMatrix, createTranslationMatrix, createCubeVertices, createCubeElementArray }
 export { lookAt }
