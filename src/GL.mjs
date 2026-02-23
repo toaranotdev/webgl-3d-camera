@@ -49,10 +49,23 @@ function createShader(gl, src, type) {
     return shader;
 }
 
+/**
+ * 
+ * @param {number} deg 
+ * @returns Deg in radians
+ */
 function degreeToRadians(deg) {
     return deg * Math.PI / 180;
 }
 
+/**
+ * 
+ * @param {number} near Near plane's z in camera space
+ * @param {number} far Far plane's z in camera space
+ * @param {number} fov Field of View in degrees
+ * @param {number} aspectRatio Display's aspect ratio
+ * @returns Perspective matrix
+ */
 function createPerspectiveMatrix(near, far, fov, aspectRatio) {
     const fovRad = degreeToRadians(fov);
 
@@ -64,6 +77,13 @@ function createPerspectiveMatrix(near, far, fov, aspectRatio) {
     ];
 }
 
+/**
+ * 
+ * @param {number} tx 
+ * @param {number} ty 
+ * @param {number} tz 
+ * @returns Translate by tx, ty, tz
+ */
 function createTranslationMatrix(tx, ty, tz) {
     return [
         1, 0, 0, 0,
@@ -96,12 +116,19 @@ function createRotationMatrix(roll, pitch, yaw) {
     const sinAlpha = Math.sin(yawRad);
 
     return [
-        cosBeta * cosGamma, cosBeta * sinGamma, -sinBeta,
-        sinAlpha * sinBeta * cosGamma - cosAlpha * sinGamma, sinAlpha * sinBeta * sinGamma + cosAlpha * cosGamma, sinAlpha * cosBeta,
-        cosAlpha * sinBeta * cosGamma + sinAlpha * sinGamma, cosAlpha * sinBeta * sinGamma - sinAlpha * cosGamma, cosAlpha * cosBeta
+        cosBeta * cosGamma, cosBeta * sinGamma, -sinBeta, 0,
+        sinAlpha * sinBeta * cosGamma - cosAlpha * sinGamma, sinAlpha * sinBeta * sinGamma + cosAlpha * cosGamma, sinAlpha * cosBeta, 0,
+        cosAlpha * sinBeta * cosGamma + sinAlpha * sinGamma, cosAlpha * sinBeta * sinGamma - sinAlpha * cosGamma, cosAlpha * cosBeta, 0,
+        0, 0, 0, 1
     ];
 }
 
+/**
+ * 
+ * @param {number[]} targetPosition A vector representing the target position
+ * @param {number[]} cameraPosition A vector representing the camera's position
+ * @returns View matrix
+ */
 function lookAt(targetPosition, cameraPosition) {
     const upDirection = [0, 1, 0];
 
@@ -166,6 +193,10 @@ function createCubeVertices(size) {
     ];
 }
 
+/**
+ * 
+ * @returns Element array used to draw a cube
+ */
 function createCubeElementArray() {
     return [
         // Front face
@@ -195,6 +226,12 @@ function createCubeElementArray() {
 }
 
 class VertexAttributeBuffer {
+    /**
+     * 
+     * @param {GLuint} position Attribute location index, get this with gl.getAttribLocation
+     * @param {number[]} data Vertices data, i.e: positions, normals,...
+     * @returns Object packing the GL buffer and position
+     */
     static create(position, data) {
         const data_f32 = new Float32Array(data);
         const buffer = gl.createBuffer();
@@ -212,6 +249,11 @@ class VertexAttributeBuffer {
 }
 
 class ElementArrayBuffer {
+    /**
+     * 
+     * @param {number[]} data Element index array
+     * @returns Object with the index buffer stored
+     */
     static create(data) {
         const data_ui16 = new Uint16Array(data);
         const buffer = gl.createBuffer();

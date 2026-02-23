@@ -46,8 +46,7 @@ Device Coordinate is a left-handed coordinate system, which looks
 in the positive $z$ axis, whilst our coordinate system is right-handed
 which looks in the negative $z$ axis.
 
-What I can tell you though is a step-by-step to derive the two
-$z$'s coefficients:
+Here is a step-by-step to derive the two $z$'s coefficients:
 
 Let $m_1$ and $m2$ be the two coefficients we need to find, after
 the w-component division. We have the following:
