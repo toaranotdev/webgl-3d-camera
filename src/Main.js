@@ -83,6 +83,7 @@ gl.enable(gl.DEPTH_TEST);
 gl.useProgram(program);
 
 function calculateViewMatrix(targetPosition, cameraPosition) {
+    console.log(lookAt(targetPosition, cameraPosition));
     return inverseMat4(lookAt(targetPosition, cameraPosition));
 }
 
@@ -145,39 +146,88 @@ function warp(value, min, max) {
     return value;
 }
 
+/**
+ * Updates the model matrix
+ */
 function updateModelMat() {
     modelMat = createRotationMatrix(cubeRotation[0], cubeRotation[1], cubeRotation[2]);
 }
 
+/**
+ * Updates the view model matrix
+ */
 function updateViewModelMat() {
     viewModelMat = multiplyMat4(viewMat, modelMat);
 }
 
-cubeYawSlider.addEventListener("input", (e) => {
-    const yaw = e.target.value;
-    e.target.value = warp(yaw, 0, 360);
+// cubeYawSlider.addEventListener("input", (e) => {
+//     const yaw = e.target.value;
+//     e.target.value = warp(yaw, 0, 360);
     
-    cubeRotation[2] = yaw;
-    updateModelMat();
-    updateViewModelMat();
-});
-cubePitchSlider.addEventListener("input", (e) => {
-    const pitch = e.target.value;
-    e.target.value = warp(pitch, 0, 360);
+//     cubeRotation[2] = yaw;
+//     updateModelMat();
+//     updateViewModelMat();
+// });
+// cubePitchSlider.addEventListener("input", (e) => {
+//     const pitch = e.target.value;
+//     e.target.value = warp(pitch, 0, 360);
     
-    cubeRotation[1] = pitch;
-    updateModelMat();
-    updateViewModelMat();
-});
-cubeRollSlider.addEventListener("input", (e) => {
-    const roll = e.target.value;
-    e.target.value = warp(roll, 0, 360);
+//     cubeRotation[1] = pitch;
+//     updateModelMat();
+//     updateViewModelMat();
+// });
+// cubeRollSlider.addEventListener("input", (e) => {
+//     const roll = e.target.value;
+//     e.target.value = warp(roll, 0, 360);
     
-    cubeRotation[0] = roll;
-    updateModelMat();
-    updateViewModelMat();
-});
+//     cubeRotation[0] = roll;
+//     updateModelMat();
+//     updateViewModelMat();
+// });
 
+function updateViewMat() {
+    viewMat = calculateViewMatrix(targetPosition, cameraPosition);
+}
+
+function updateCameraPosition(tx, ty, tz) {
+    cameraPosition[0] += tx;
+    cameraPosition[1] += ty;
+    cameraPosition[2] += tz;
+}
+
+function handleKey(keycode) {
+    const unit = 0.5;
+    
+    switch(keycode) {
+        case "w":
+            updateCameraPosition(0, 0, -unit);
+            updateViewMat();
+            updateViewModelMat();
+            break;
+        case "a":
+            updateCameraPosition(-unit, 0, 0);
+            updateViewMat();
+            updateViewModelMat();
+            break;
+        case "s":
+            updateCameraPosition(0, 0, unit);
+            updateViewMat();
+            updateViewModelMat();
+            break;
+        case "d":
+            updateCameraPosition(unit, 0, 0);
+            updateViewMat();
+            updateViewModelMat();
+            break;
+        default:
+            break;
+    }
+
+    console.log(viewMat);
+    console.log(multiplyMat4(projectionMat, viewModelMat));
+}
+
+window.addEventListener("keydown", (e) => { handleKey(e.key); });
 window.addEventListener("resize", onResize);
 
 onResize();

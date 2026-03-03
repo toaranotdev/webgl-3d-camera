@@ -105,7 +105,7 @@ function scalarMultiplyMat4(mat, scalar) {
  * @returns {number}
  */
 function determinantMat2(mat) {
-    return mat[0] * mat[3] - mat[1] * mat[2];
+    return mat[0] * mat[4] - mat[1] * mat[3];
 }
 
 /**
@@ -139,18 +139,19 @@ function subMat3(mat, row, column) {
     const result = new Array(4);
     let writeIndex = 0;
 
-    for (let rowIndex = 0; rowIndex < 3; rowIndex ++) {
-        if (rowIndex == row) {
+    for (let columnIndex = 0; columnIndex < 3; columnIndex ++) {
+        if (columnIndex == column) {
             continue;
         }
-
-        for (let columnIndex = 0; columnIndex < 3; columnIndex ++) {
-            if (columnIndex == column) {
+        for (let rowIndex = 0; rowIndex < 3; rowIndex ++) {
+            if (rowIndex == row) {
                 continue;
             }
 
-            const readIndex = columnIndex + rowIndex * 3;
-            result[writeIndex ++] = mat[readIndex];
+            let readIndex = columnIndex * 3 + rowIndex;
+            
+            result[writeIndex] = mat[readIndex];
+            writeIndex ++;
         }
     }
 
@@ -162,18 +163,18 @@ function subMat3(mat, row, column) {
  * @param {number[]} mat 
  * @returns {number[]}
  */
-function adjointMat3(mat) {
+function cofactorMat3(mat) {
     const result = new Array(9);
 
-    for (let rowIndex = 0; rowIndex < 3; rowIndex ++) {
-        for (let columnIndex = 0; columnIndex < 3; columnIndex ++) {
+    for (let columnIndex = 0; columnIndex < 3; columnIndex ++) {
+        for (let rowIndex = 0; rowIndex < 3; rowIndex ++) {
             
             // We need to add two because rowIndex and columnIndex starts from zero
             // instead of one
             const s = ((rowIndex + columnIndex + 2) % 2 == 0) ? 1 : -1;
             const det = determinantMat2(subMat3(mat, rowIndex, columnIndex));
 
-            const index = rowIndex * 3 + columnIndex;
+            const index = columnIndex * 3 + rowIndex;
             result[index] = s * det;
         }
     }
@@ -192,8 +193,10 @@ function transposeMat3(mat) {
 
     for (let rowIndex = 0; rowIndex < 3; rowIndex ++) {
         for (let columnIndex = 0; columnIndex < 3; columnIndex ++) {
-            const readIndex = columnIndex * 3 + rowIndex;
-            result[writeIndex ++] = mat[readIndex];
+            const readIndex = rowIndex * 3 + columnIndex;
+            result[writeIndex] = mat[readIndex];
+
+            writeIndex ++;
         }
     }
 
@@ -206,7 +209,7 @@ function transposeMat3(mat) {
  * @returns {number[]}
  */
 function inverseMat3(mat) {
-    return scalarMultiplyMat3(transposeMat3(adjointMat3(mat)), 1 / determinantMat3(mat));
+    return scalarMultiplyMat3(transposeMat3(cofactorMat3(mat)), 1 / determinantMat3(mat));
 }
 
 /**
@@ -220,18 +223,19 @@ function subMat4(mat, row, column) {
     const result = new Array(9);
     let writeIndex = 0;
 
-    for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
-        if (rowIndex == row) {
+    for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
+        if (columnIndex == column) {
             continue;
         }
 
-        for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
-            if (columnIndex == column) {
+        for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
+            if (rowIndex == row) {
                 continue;
             }
 
-            const index = rowIndex * 4 + columnIndex;
-            result[writeIndex ++] = mat[index];
+            const index = columnIndex * 4 + rowIndex;
+            result[writeIndex] = mat[index];
+            writeIndex ++;
         }
     }
 
@@ -247,9 +251,9 @@ function determinantMat4(mat) {
     let det = 0;
     
     for (let i = 0; i < 4; i ++) {
-        const s = (i + 2 % 2) == 0 ? 1 : -1;
+        const s = ((i + 2) % 2) == 0 ? 1 : -1;
         const a = mat[i];
-        const detMinorMat = determinantMat3(subMat4(mat, 0, i));
+        const detMinorMat = determinantMat3(subMat4(mat, i, 0));
         
         det += a * s * detMinorMat;
     }
@@ -262,18 +266,18 @@ function determinantMat4(mat) {
  * @param {number[]} mat 
  * @returns {number}
  */
-function adjointMat4(mat) {
+function cofactorMat4(mat) {
     const result = new Array(16);
 
-    for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
-        for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
+    for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
+        for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
             
             // We need to add two because rowIndex and columnIndex starts from zero
             // instead of one
             const s = ((rowIndex + columnIndex + 2) % 2 == 0) ? 1 : -1;
             const det = determinantMat3(subMat4(mat, rowIndex, columnIndex));
 
-            const index = rowIndex * 4 + columnIndex;
+            const index = columnIndex * 4 + rowIndex;
             result[index] = s * det;
         }
     }
@@ -290,10 +294,11 @@ function transposeMat4(mat) {
     const result = new Array(16);
     let writeIndex = 0;
 
-    for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
-        for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
-            const readIndex = columnIndex * 4 + rowIndex;
-            result[writeIndex ++] = mat[readIndex];
+    for (let columnIndex = 0; columnIndex < 4; columnIndex ++) {
+        for (let rowIndex = 0; rowIndex < 4; rowIndex ++) {
+            const readIndex = rowIndex * 4 + columnIndex;
+            result[writeIndex] = mat[readIndex];
+            writeIndex ++;
         }
     }
 
@@ -306,8 +311,9 @@ function transposeMat4(mat) {
  * @returns {number[]}
  */
 function inverseMat4(mat) {
-    return scalarMultiplyMat4(transposeMat4(adjointMat4(mat)), 1 / determinantMat4(mat));
+    return scalarMultiplyMat4(transposeMat4(cofactorMat4(mat)), 1 / determinantMat4(mat));
 }
 
-export { multiplyMat3, multiplyMat4 }
-export { inverseMat3, inverseMat4 }
+export { determinantMat2 }
+export { multiplyMat3, scalarMultiplyMat3, subMat3, cofactorMat3, inverseMat3, transposeMat3, determinantMat3 }
+export { multiplyMat4, scalarMultiplyMat4, subMat4, cofactorMat4, inverseMat4, transposeMat4, determinantMat4 }
