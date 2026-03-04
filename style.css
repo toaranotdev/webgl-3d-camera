@@ -11,13 +11,26 @@ body {
     padding: 10px;
 }
 
-#cube_settings {
+#settings {
     display: grid;
-    grid-template-columns: 100px 200px;
+    grid-template-columns: 500px 300px;
+    justify-content: center;
+}
+
+#sliders {
+    display: grid;
+    grid-template-columns: 100px 200px auto;
     grid-template-rows: auto auto auto;
     min-width: 600px;
     justify-content: center;
 }
+
+#buttons {
+    display: grid;
+    grid-template-columns: 200px;
+    min-width: 200px;
+}
+
 
 label {
     color: azure;

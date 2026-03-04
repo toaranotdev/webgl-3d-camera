@@ -6,6 +6,10 @@ const cubeYawSlider = document.getElementById("cube_yaw");
 const cubePitchSlider = document.getElementById("cube_pitch");
 const cubeRollSlider = document.getElementById("cube_roll");
 
+let cubeYawAnimate = false;
+let cubePitchAnimate = false;
+let cubeRollAnimate = false;
+
 const vertexSrc = /*glsl*/`
     precision mediump float;
 
@@ -82,8 +86,13 @@ const elementArrayBuffer = ElementArrayBuffer.create(createCubeElementArray());
 gl.enable(gl.DEPTH_TEST);
 gl.useProgram(program);
 
+/**
+ * 
+ * @param {number[]} targetPosition 
+ * @param {number[]} cameraPosition 
+ * @returns View matrix constructed from those parameters
+ */
 function calculateViewMatrix(targetPosition, cameraPosition) {
-    console.log(lookAt(targetPosition, cameraPosition));
     return inverseMat4(lookAt(targetPosition, cameraPosition));
 }
 
@@ -100,26 +109,9 @@ let viewModelMat = multiplyMat4(viewMat, modelMat);
 
 let projectionMat = createPerspectiveMatrix(1, 1000, 60, window.innerWidth / canvasHeight);
 
-function renderLoop() {
-    gl.clearColor(0, 0, 0, 1.0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexColor.buffer);
-    gl.vertexAttribPointer(vertexColor.position, 3, gl.FLOAT, false, 0, 0);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexPosition.buffer);
-    gl.vertexAttribPointer(vertexPosition.position, 3, gl.FLOAT, false, 0, 0);
-
-    gl.uniformMatrix4fv(gl.getUniformLocation(program, "viewModelMat"), false, viewModelMat);
-    gl.uniformMatrix4fv(gl.getUniformLocation(program, "projectionMat"), false, projectionMat);
-
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elementArrayBuffer.buffer);
-
-    gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
-
-    requestAnimationFrame(renderLoop);
-}
-
+/**
+ * Resizes canvas and recalculate the projection matrix
+ */
 function onResize() {
     const height = window.innerHeight < canvasHeight ? window.innerHeight : canvasHeight;
 
@@ -160,41 +152,61 @@ function updateViewModelMat() {
     viewModelMat = multiplyMat4(viewMat, modelMat);
 }
 
-// cubeYawSlider.addEventListener("input", (e) => {
-//     const yaw = e.target.value;
-//     e.target.value = warp(yaw, 0, 360);
+cubeYawSlider.addEventListener("input", (e) => {
+    let yaw = warp(parseInt(e.target.value), 0, 360);
     
-//     cubeRotation[2] = yaw;
-//     updateModelMat();
-//     updateViewModelMat();
-// });
-// cubePitchSlider.addEventListener("input", (e) => {
-//     const pitch = e.target.value;
-//     e.target.value = warp(pitch, 0, 360);
-    
-//     cubeRotation[1] = pitch;
-//     updateModelMat();
-//     updateViewModelMat();
-// });
-// cubeRollSlider.addEventListener("input", (e) => {
-//     const roll = e.target.value;
-//     e.target.value = warp(roll, 0, 360);
-    
-//     cubeRotation[0] = roll;
-//     updateModelMat();
-//     updateViewModelMat();
-// });
+    e.target.value = `${yaw}`;
+    cubeRotation[2] = yaw;
 
+    updateModelMat();
+    updateViewModelMat();
+});
+cubePitchSlider.addEventListener("input", (e) => {
+    let pitch = warp(parseInt(e.target.value), 0, 360);
+    
+    e.target.value = `${pitch}`;
+    cubeRotation[1] = pitch;
+    updateModelMat();
+    updateViewModelMat();
+});
+cubeRollSlider.addEventListener("input", (e) => {
+    let roll = warp(parseInt(e.target.value), 0, 360);
+    
+    e.target.value = `${roll}`;
+    cubeRotation[0] = roll;
+
+    updateModelMat();
+    updateViewModelMat();
+});
+
+/**
+ * Updates the view matrix
+ * Note that after calling this, updateViewModelMat() has to be called
+ */
 function updateViewMat() {
     viewMat = calculateViewMatrix(targetPosition, cameraPosition);
 }
 
+/**
+ * 
+ * @param {number} tx 
+ * @param {number} ty 
+ * @param {number} tz
+ * 
+ * Translates camera position by tx, ty, tz
+ * Note that after calling this, updateViewModelMat() has to be called 
+ */
 function updateCameraPosition(tx, ty, tz) {
     cameraPosition[0] += tx;
     cameraPosition[1] += ty;
     cameraPosition[2] += tz;
 }
 
+/**
+ * 
+ * @param {string} keycode
+ * Handles keyboard inputs 
+ */
 function handleKey(keycode) {
     const unit = 0.5;
     
@@ -222,13 +234,94 @@ function handleKey(keycode) {
         default:
             break;
     }
-
-    console.log(viewMat);
-    console.log(multiplyMat4(projectionMat, viewModelMat));
 }
 
 window.addEventListener("keydown", (e) => { handleKey(e.key); });
 window.addEventListener("resize", onResize);
+document.getElementById("cube_rotation_reset").addEventListener("click", () => {
+    cubeRotation[2] = 0;
+    cubeRotation[1] = 0;
+    cubeRotation[0] = 0;
+    
+    cubePitchSlider.value = "0";
+    cubeYawSlider.value = "0";
+    cubeRollSlider.value = "0";
+
+    updateModelMat();
+    updateViewModelMat();
+});
+document.getElementById("camera_position_reset").addEventListener("click", () => {
+    cameraPosition[0] = 0;
+    cameraPosition[1] = 0;
+    cameraPosition[2] = 15;
+
+    updateViewMat();
+    updateViewModelMat();
+});
+document.getElementById("cube_yaw_animate").addEventListener("click", (e) => {
+    cubeYawAnimate = e.target.checked;
+});
+document.getElementById("cube_pitch_animate").addEventListener("click", (e) => {
+    cubePitchAnimate = e.target.checked;
+});
+document.getElementById("cube_roll_animate").addEventListener("click", (e) => {
+    cubeRollAnimate = e.target.checked;
+});
+
+function renderLoop() {
+    let yaw = cubeRotation[2];
+    let pitch = cubeRotation[1];
+    let roll = cubeRotation[0];
+
+    let modelUpdate = false;
+
+    if (cubePitchAnimate) {
+        pitch = warp(pitch + 1, 0, 360);
+        modelUpdate = true;
+    }
+    if (cubeYawAnimate) {
+        yaw = warp(yaw + 1, 0, 360);
+        modelUpdate = true;
+    }
+
+
+    if (cubeRollAnimate) {
+        roll = warp(roll + 1, 0, 360);
+        modelUpdate = true;
+    }
+
+    if (modelUpdate) {
+        cubeRotation[2] = yaw;
+        cubeRotation[1] = pitch;
+        cubeRotation[0] = roll;
+
+        cubeYawSlider.value = `${yaw}`;
+        cubePitchSlider.value = `${pitch}`;
+        cubeRollSlider.value = `${roll}`;
+
+        updateModelMat();
+        updateViewModelMat();
+    }
+
+    gl.clearColor(0.16, 0.16, 0.16, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexColor.buffer);
+    gl.vertexAttribPointer(vertexColor.position, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexPosition.buffer);
+    gl.vertexAttribPointer(vertexPosition.position, 3, gl.FLOAT, false, 0, 0);
+
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, "viewModelMat"), false, viewModelMat);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, "projectionMat"), false, projectionMat);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elementArrayBuffer.buffer);
+
+    gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
+
+    requestAnimationFrame(renderLoop);
+}
+
 
 onResize();
 renderLoop();

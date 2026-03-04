@@ -4,7 +4,7 @@
         <title>WebGL 3D Camera</title>
         <link href="./style.css" rel="stylesheet">
         <script src="./src/Test.js" type="module"></script>
-        <!-- <script src="./src/Main.js" type="module"></script> -->
+        <script src="./src/Main.js" type="module"></script>
     </head>
     <body>
         <div id="canvas_div">
@@ -12,15 +12,25 @@
         </div>
         
 
-        <div id="cube_settings">
-            <label for="cube_yaw">Cube's Yaw</label>
-            <input type="range" id="cube_yaw" min="-1" max="361" value="0">
+        <div id="settings">
+            <div id="sliders">
+                <label for="cube_yaw">Cube's Yaw</label>
+                <input type="range" id="cube_yaw" min="-1" max="361" value="0">
+                <input type="checkbox" id="cube_yaw_animate">
+                    
+                <label for="cube_pitch">Cube's Pitch</label>
+                <input type="range" id="cube_pitch" min="-1" max="361" value="0">
+                <input type="checkbox" id="cube_pitch_animate">
                 
-            <label for="cube_pitch">Cube's Pitch</label>
-            <input type="range" id="cube_pitch" min="-1" max="361" value="0">
-
-            <label for="cube_roll">Cube's Roll</label>
-            <input type="range" id="cube_roll" min="-1" max="361" value="0">
+                <label for="cube_roll">Cube's Roll</label>
+                <input type="range" id="cube_roll" min="-1" max="361" value="0">
+                <input type="checkbox" id="cube_roll_animate">
+            </div>
+    
+            <div id="buttons">
+                <input type="button" value="Reset cube's rotation" id="cube_rotation_reset">
+                <input type="button" value="Reset camera's position" id="camera_position_reset">
+            </div>
         </div>
 
     </body>
