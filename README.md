@@ -32,14 +32,14 @@ what the view matrix is.
 
 ## Projection matrix
 
-$
+$$
 \begin{pmatrix}
 \frac{1}{aspectRatio \space \times \space tan(\frac{fov}{2})} & 0 & 0 & 0 \\
 0 & \frac{1}{aspectRatio \space \times \space tan(\frac{fov}{2})} & 0 & 0 \\
 0 & 0 & - \frac{far + near}{far - near} & - \frac{2 \times far \times near}{far - near} \\
 0 & 0 & -1 & 0
 \end{pmatrix}
-$
+$$
 
 What's tricky is the negative signs thrown around here: Normalized
 Device Coordinate is a left-handed coordinate system, which looks
